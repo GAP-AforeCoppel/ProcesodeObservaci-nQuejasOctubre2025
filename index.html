@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proceso de Observación Quejas - Afore Coppel</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de color para un look corporativo (Azul/Gris) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .text-coppel-blue {
+            color: #1f3a93; /* Un azul corporativo */
+        }
+        .bg-coppel-blue {
+            background-color: #1f3a93;
+        }
+        /* Custom styles for chart bars (using data to define width in JS) */
+        .bar-container {
+            min-height: 4rem; /* Mínimo 4rem para acomodar 2 o 3 líneas de texto */
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        .bar-label {
+            /* AJUSTE CLAVE: Se aumenta el ancho y se permite el salto de línea */
+            width: 45%; 
+            font-size: 0.875rem;
+            color: #4b5563;
+            font-weight: 500;
+            padding-right: 1rem; /* Espacio extra entre label y barra */
+        }
+        .bar-wrapper {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        .bar {
+            background-color: #3b82f6; /* Azul brillante para los datos */
+            min-height: 2.5rem; /* Asegura que la barra sea lo suficientemente alta */
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            padding: 0 0.5rem;
+        }
+        /* Estilo para el texto dentro de la barra (blanco y más legible) */
+        .bar-text {
+            color: white;
+            /* AJUSTE CLAVE: Tamaño de fuente reducido a 0.6rem para asegurar visibilidad en barras cortas */
+            font-size: 0.6rem; 
+            font-weight: 700;
+            white-space: nowrap; /* Mantiene el texto de la data en una sola línea */
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        /* Estilo para la tabla más espaciada */
+        .styled-table th, .styled-table td {
+            padding: 0.75rem 0.25rem; /* Aún Menos padding horizontal (py-3 px-1) */
+        }
+
+        /* --- ESTILOS DE MAPA --- */
+        .map-container {
+            width: 100%;
+            height: 300px; /* Altura fija para el mapa */
+            background-color: #f7f7f7; /* Fondo neutro */
+            border-radius: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            /* CAMBIO CLAVE: Contenedor para la etiqueta IMG */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ccc;
+        }
+        /* Se eliminaron los estilos de .map-marker y .marker-tooltip ya que se usa IMG */
+        
+        /* Estilos para el Gráfico de Pastel (Pie Chart Simulation) */
+        .pie-chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            position: relative;
+            /* El fondo (background) se aplica dinámicamente con JavaScript */
+            border-radius: 50%;
+            margin-top: 2rem;
+            background-color: #f0f0f0; /* Color base mientras carga JS */
+        }
+        .pie-legend {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .legend-color {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 0.25rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Estilos para la tabla de Hallazgos y Propuestas */
+        .hallazgos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+            border: 1px solid #e5e7eb; /* Borde exterior */
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .hallazgo-header {
+            background-color: #f3f4f6;
+            font-weight: 700;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #1f3a93;
+            text-align: center;
+        }
+        .hallazgo-content {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            /* CLAVE: Centrado Vertical */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .hallazgo-content p {
+            max-width: 90%; /* Limita el ancho del texto para centrarlo mejor */
+        }
+        .propuesta-content {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            border-left: 1px solid #e5e7eb;
+            /* CAMBIO: Eliminando colores para formato de tabla simple */
+            background-color: #fff; 
+            color: #4b5563; 
+            font-weight: 500;
+            text-align: left; /* Asegura que el texto de la propuesta se lea de forma natural */
+            position: relative; /* Para posicionar botones de edición */
+        }
+        .propuesta-content strong {
+            color: #1f3a93; /* Azul para resaltar acciones */
+            font-weight: 700;
+        }
+        /* Estilos para el modo edición */
+        .editable-area {
+            min-height: 3rem;
+            padding: 0.5rem;
+            border: 1px dashed transparent;
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+        }
+        .editable-area:focus {
+            outline: none;
+            background-color: #f9fafb;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .edit-controls {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            opacity: 0.2; /* Sutil por defecto */
+            transition: opacity 0.2s;
+        }
+        .propuesta-content:hover .edit-controls {
+            opacity: 1; /* Visible al pasar el mouse */
+        }
+        .btn-icon {
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            color: #6b7280;
+        }
+        .btn-icon:hover {
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .btn-save {
+            color: #059669;
+            border-color: #059669;
+            display: none; /* Oculto por defecto */
+        }
+        .btn-save:hover {
+            background-color: #ecfdf5;
+        }
+        
+        /* Estilo para los listados de tiendas */
+        .tiendas-list {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #d1d5db;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .hallazgos-grid {
+                grid-template-columns: 1fr;
+            }
+            .propuesta-content {
+                border-left: none;
+                border-bottom: 4px solid #e5e7eb; /* Separador más visible en móvil */
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <header class="mb-8 border-b-4 border-coppel-blue pb-4">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-coppel-blue">Proceso de Observación Quejas</h1>
+        <p class="text-lg text-gray-600 mt-1">Octubre 2025 | 48 Quejas</p>
+    </header>
+
+    <!-- Resumen Ejecutivo y Focos de Acción -->
+    <section class="mb-10">
+        <!-- Título de la sección principal -->
+        <h2 class="text-2xl font-bold mb-4 text-gray-800 border-l-4 border-red-500 pl-3">Resumen General</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Foco 1: Cultura de Servicio -->
+            <div class="card p-5 bg-white rounded-lg border-t-4 border-red-600 text-center">
+                <p class="text-sm font-semibold text-red-600">FOCOS CRÍTICOS DE CX</p>
+                <h3 class="text-xl font-bold mt-1 text-gray-900">Tiempos de Espera y Actitud</h3>
+                <p class="text-3xl font-extrabold text-red-600 mt-2">37.5%</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <strong>18.75%</strong> por "Tardé mucho tiempo" y <strong>18.75%</strong> por "Mala actitud en la atención".
+                </p>
+            </div>
+
+            <!-- Foco 2: Rigidez Operativa -->
+            <div class="card p-5 bg-white rounded-lg border-t-4 border-yellow-600 text-center">
+                <p class="text-sm font-semibold text-yellow-600">FOCO OPERATIVO</p>
+                <h3 class="text-xl font-bold mt-1 text-gray-900">Gestión de Citas</h3>
+                <p class="text-3xl font-extrabold text-yellow-600 mt-2">27.08%</p>
+                <!-- NEGRITAS APLICADAS AQUÍ -->
+                <p class="text-sm text-gray-500 mt-1">
+                    <strong>14.58%</strong> por "condicionaron cita" y <strong>12.50%</strong> por "no respetaron mi cita".
+                </p>
+            </div>
+
+            <!-- Foco 3: Impacto Regional -->
+            <div class="card p-5 bg-white rounded-lg border-t-4 border-green-600 text-center">
+                <p class="text-sm font-semibold text-green-600">FOCO GEOGRÁFICO</p>
+                <h3 class="text-xl font-bold mt-1 text-gray-900">Gomez Palacio y Guadalajara</h3>
+                <p class="text-3xl font-extrabold text-green-600 mt-2">25%</p>
+                <!-- NEGRITAS APLICADAS AQUÍ -->
+                <p class="text-sm text-gray-500 mt-1">Las regiones <strong>Gomez Palacio</strong> y <strong>Guadalajara</strong> concentran <strong>6 quejas cada una</strong> (25% del total del mes).</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Gráficos de Tipificación por Motivo y Servicio -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+
+        <!-- GRÁFICO 1: Top 5 Motivos de Queja (Tipificación General) -->
+        <div class="card p-6 bg-white rounded-lg">
+            <!-- Título centrado -->
+            <h3 class="text-xl font-semibold mb-4 text-text-coppel-blue text-center">Top 5: Motivos de Queja</h3>
+            <div id="chart-motivos" class="space-y-2">
+                <!-- Barras generadas por JS -->
+            </div>
+        </div>
+
+        <!-- GRÁFICO 2: Tipificación por Servicio (Impacto Operativo) -->
+        <div class="card p-6 bg-white rounded-lg">
+            <h3 class="text-xl font-semibold mb-4 text-text-coppel-blue">Impacto Operativo por Tipo de Servicio</h3>
+            <p class="text-sm text-gray-500 mb-4">Quejas relacionadas con la gestión de citas y horarios en los <strong>5 servicios principales</strong>:</p>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-300 styled-table">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="text-left text-xs font-medium text-gray-700 uppercase tracking-wider rounded-tl-lg">Servicio</th>
+                            <th class="text-center text-xs font-medium text-gray-700 uppercase tracking-wider">Condición Cita</th>
+                            <th class="text-center text-xs font-medium text-gray-700 uppercase tracking-wider">No respetaron cita</th>
+                            <th class="text-center text-xs font-medium text-gray-700 uppercase tracking-wider rounded-tr-lg">Limit. Horarios</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200 text-sm" id="table-servicio">
+                        <!-- Filas generadas por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- NUEVA SECCIÓN: Análisis de Concentración por Ciudad y División -->
+    <section class="mb-10">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- GRÁFICO 3: Mapa de Burbujas de Quejas por Ciudad -->
+            <div class="card p-6 bg-white rounded-lg">
+                <!-- TÍTULO CORREGIDO Y CENTRADO -->
+                <h3 class="text-xl font-semibold mb-4 text-text-coppel-blue text-center">Quejas por Ciudad</h3>
+                <!-- SUBTÍTULO CORREGIDO -->
+                <p class="text-sm text-gray-500 mb-4 text-center">Concentración de quejas por ciudad y estado.</p>
+                <div id="map-friccion" class="map-container">
+                    <!-- 
+                        **ACTUALIZACIÓN**: Se referencia la imagen 'QuejasOCTUBRE.jpg'.
+                        El atributo 'onerror' mostrará un aviso si la imagen no se ha subido aún.
+                    -->
+                    <img src="QuejasOCTUBRE.jpg" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/600x300/e2e8f0/4a5568?text=Sube+QuejasOCTUBRE.jpg';"
+                         alt="Mapa de Quejas Octubre" 
+                         class="max-w-full max-h-full object-contain">
+                </div>
+                
+                <!-- BOTÓN AGREGADO: Looker de Quejas -->
+                <div class="mt-4 flex justify-center">
+                    <a href="https://lookerstudio.google.com/reporting/e88486b7-7aeb-404f-9e27-57a97492f11a/page/1I5XF" 
+                       target="_blank" 
+                       class="bg-coppel-blue hover:bg-blue-800 text-white font-bold py-2 px-6 rounded-full shadow-md transition duration-300 ease-in-out flex items-center transform hover:scale-105">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Looker de Quejas
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- GRÁFICO 4: Distribución por División (Pie Chart Simulation) -->
+            <div class="card p-6 bg-white rounded-lg">
+                <h3 class="text-xl font-semibold mb-4 text-text-coppel-blue text-center">Distribución de Quejas por División</h3>
+                <div class="flex flex-col items-center">
+                    <div id="chart-division" class="pie-chart-container w-48 h-48">
+                        <!-- El gráfico de pastel se genera en CSS/JS -->
+                    </div>
+                    <ul id="pie-legend" class="pie-legend">
+                        <!-- Leyenda generada por JS -->
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HALLAZGOS OPERATIVOS Y ESTRATÉGICOS -->
+    <section class="mb-10">
+        <!-- TÍTULO CAMBIADO -->
+        <h2 class="text-2xl font-bold mb-4 text-gray-800 border-l-4 border-coppel-blue pl-3">Hallazgos y Propuestas de Solución</h2>
+
+        <div class="card bg-white rounded-lg">
+            
+            <div class="hallazgos-grid">
+                <!-- Encabezados de la Tabla -->
+                <div class="hallazgo-header">HALLAZGO CLAVE</div>
+                <div class="hallazgo-header border-l border-gray-300">PROPUESTA DE SOLUCIÓN</div>
+                
+                <!-- Fila 1: MALA ACTITUD (18.75%) -->
+                <div class="hallazgo-content">
+                    <p>🔴 La <strong>percepción de mala actitud</strong> del personal es el top 2 en quejas <strong>(18.75%)</strong>.</p>
+                </div>
+                <div class="propuesta-content group">
+                    <div class="edit-controls">
+                        <button onclick="enableEdit('propuesta-1')" class="btn-icon btn-edit" title="Editar">✏️</button>
+                        <button onclick="saveEdit('propuesta-1')" class="btn-icon btn-save" id="btn-save-propuesta-1" title="Guardar">💾</button>
+                    </div>
+                    <div id="propuesta-1" class="editable-area">
+                        ✅ Buscar que nos compartan un curso sobre el <strong>buen trato a los clientes</strong> y poder asignarlo a los <strong>Asesores Previsionales</strong> que reporten por mala actitud.
+                    </div>
+                </div>
+
+                <!-- Fila 2: FOCO GEOGRÁFICO ACTUALIZADO -->
+                <div class="hallazgo-content">
+                    <p>🔴 Las regiones <strong>Gomez Palacio</strong> y <strong>Guadalajara</strong> concentran <strong>6 quejas cada una</strong> (25% del total del mes).</p>
+                </div>
+                <div class="propuesta-content group">
+                    <div class="edit-controls">
+                        <button onclick="enableEdit('propuesta-2')" class="btn-icon btn-edit" title="Editar">✏️</button>
+                        <button onclick="saveEdit('propuesta-2')" class="btn-icon btn-save" id="btn-save-propuesta-2" title="Guardar">💾</button>
+                    </div>
+                    <div id="propuesta-2" class="editable-area">
+                        ✅ Llevar un proceso de intervención por parte de la <strong>Gerencia de Atención a Módulos</strong> para las tiendas y coordinadores de la región <strong>Mexicali</strong>.
+                        <div class="tiendas-list text-xs font-medium text-gray-700">
+                            <p class="font-bold mb-1">Tiendas afectadas en Mexicali:</p>
+                            <ul class="list-disc list-inside ml-2">
+                                <li>22 - SERDAN LL</li>
+                                <li>32 - EL SAHUARO</li>
+                                <li>34 - OBREGON IV</li>
+                                <li>75 - CONSTITUCION</li>
+                                <li>97 - LAS BRISAS</li>
+                                <li>110 - JUAREZ IV</li>
+                                <li>1395 - SENDERO 2000</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fila 3: RIGIDEZ OPERATIVA (Horarios y Cita) -->
+                <div class="hallazgo-content border-b-0">
+                    <p>🔴 Los <strong>condicionamiento de citas (14.58%)</strong> y el <strong>"No respetaron mi cita (12.50%)</strong>, concentran el <strong>27.08%</strong> de las quejas del mes de Octubre.</p>
+                </div>
+                <div class="propuesta-content border-b-0 group">
+                    <div class="edit-controls">
+                        <button onclick="enableEdit('propuesta-3')" class="btn-icon btn-edit" title="Editar">✏️</button>
+                        <button onclick="saveEdit('propuesta-3')" class="btn-icon btn-save" id="btn-save-propuesta-3" title="Guardar">💾</button>
+                    </div>
+                    <div id="propuesta-3" class="editable-area">
+                        ✅ Reforzamiento y comunicados de la <strong>Carta de Derechos de los usuarios</strong>, focalizando la atención de todos los trabajadores <strong>con y sin cita</strong>.
+                    </div>
+                </div>
+                
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="mt-10 pt-4 border-t border-gray-300 text-center text-sm text-gray-500">
+        <!-- CAMBIO SOLICITADO AQUÍ -->
+        <p>&copy; 2025 Afore Coppel. Reporte Generado por la Gerencia de Atención al Público.</p>
+    </footer>
+
+    <script>
+        // --- LOGICA PARA EDICION DE PROPUESTAS ---
+        
+        // Cargar datos guardados al iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedProposal('propuesta-1');
+            loadSavedProposal('propuesta-2');
+            loadSavedProposal('propuesta-3');
+        });
+
+        function loadSavedProposal(id) {
+            const savedContent = localStorage.getItem('dashboard_coppel_' + id);
+            if (savedContent) {
+                document.getElementById(id).innerHTML = savedContent;
+            }
+        }
+
+        function enableEdit(id) {
+            const element = document.getElementById(id);
+            const saveBtn = document.getElementById('btn-save-' + id);
+            
+            // Hacer editable
+            element.contentEditable = "true";
+            element.focus();
+            
+            // Estilos visuales de edición
+            element.classList.add('bg-white', 'ring-2', 'ring-blue-400');
+            
+            // Mostrar botón guardar
+            saveBtn.style.display = 'block';
+        }
+
+        function saveEdit(id) {
+            const element = document.getElementById(id);
+            const saveBtn = document.getElementById('btn-save-' + id);
+            
+            // Desactivar edición
+            element.contentEditable = "false";
+            
+            // Quitar estilos visuales
+            element.classList.remove('bg-white', 'ring-2', 'ring-blue-400');
+            
+            // Ocultar botón guardar
+            saveBtn.style.display = 'none';
+            
+            // GUARDAR EN LOCALSTORAGE (Persistencia simulada)
+            const content = element.innerHTML;
+            localStorage.setItem('dashboard_coppel_' + id, content);
+            
+            // Feedback visual rápido (parpadeo verde)
+            element.style.backgroundColor = '#ecfdf5';
+            setTimeout(() => {
+                element.style.backgroundColor = 'transparent';
+            }, 500);
+        }
+
+        // --- FIN LOGICA EDICION ---
+
+        // Datos del análisis generado (Frecuencias de 48 quejas - Octubre 2025)
+        const dataMotivos = [
+            { label: "No pude hacer el trámite y tardé mucho tiempo en que me atendieran", value: 18.75, count: 9 },
+            { label: "Percibí una mala actitud en la atención", value: 18.75, count: 9 },
+            { label: "No pude hacer el trámite, porque me condicionaron contar con cita", value: 14.58, count: 7 },
+            { label: "No pude hacer el trámite, porque no me respetaron mi cita", value: 12.50, count: 6 },
+            { label: "No pude hacer el trámite, por horarios limitados", value: 10.42, count: 5 },
+        ];
+
+        // DATOS ACTUALIZADOS: Top 5 servicios con mayor volumen de quejas (Según imagen)
+        const dataServicio = [
+            { servicio: "Alta Expediente/Biometrico", condicionCita: 4, noRespetaronCita: 4, limitacionHorarios: 1 },
+            { servicio: "Retiro Desempleo IMSS/ISSSTE", condicionCita: 1, noRespetaronCita: 0, limitacionHorarios: 0 },
+            { servicio: "Modificación de Datos", condicionCita: 1, noRespetaronCita: 1, limitacionHorarios: 1 },
+            { servicio: "Retiros Totales IMSS/ISSSTE", condicionCita: 1, noRespetaronCita: 0, limitacionHorarios: 1 },
+            { servicio: "Separación de Cuentas", condicionCita: 0, noRespetaronCita: 0, limitacionHorarios: 2 }
+        ];
+        
+        // DATOS DE DIVISIÓN ACTUALIZADOS (Oct 2025)
+        const dataDivision = [
+            { division: "División 1", count: 12, percentage: 25.00, color: '#1f3a93' }, // Azul Corporativo
+            { division: "División 2", count: 17, percentage: 35.42, color: '#3b82f6' }, // Azul Intermedio
+            { division: "División 3", count: 19, percentage: 39.58, color: '#63b3ed' }, // Azul Claro
+        ];
+
+
+        // Función para renderizar el gráfico de barras (Motivos)
+        function renderMotivosChart() {
+            const container = document.getElementById('chart-motivos');
+            // Limpiar el contenedor antes de renderizar
+            container.innerHTML = ''; 
+            
+            dataMotivos.forEach(item => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.label; // El texto puede ocupar varias líneas
+
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'bar-wrapper flex-grow';
+
+                const bar = document.createElement('div');
+                bar.className = 'bar transition-all duration-700 ease-out';
+                // Calculamos el ancho relativo al 20% (nuevo valor máximo del TOP es 18.75%)
+                const widthPercent = (item.value / 20) * 100;
+                bar.style.width = `${widthPercent}%`;
+                
+                // Texto de porcentaje y conteo en blanco, dentro de la barra
+                const valueText = document.createElement('span');
+                valueText.className = 'bar-text';
+                valueText.textContent = `${item.value}% (${item.count})`;
+                
+                bar.appendChild(valueText);
+                barWrapper.appendChild(bar);
+
+                barContainer.appendChild(label);
+                barContainer.appendChild(barWrapper);
+                container.appendChild(barContainer);
+            });
+        }
+
+        // Función para renderizar la tabla de Tipificación por Servicio
+        function renderServicioTable() {
+            const tbody = document.getElementById('table-servicio');
+            // Limpiar la tabla antes de renderizar
+            tbody.innerHTML = ''; 
+            
+            dataServicio.forEach(item => {
+                const row = tbody.insertRow();
+                row.className = 'hover:bg-gray-50';
+
+                // Servicio
+                let cell1 = row.insertCell();
+                cell1.className = 'whitespace-nowrap font-medium text-gray-900 text-xs'; /* TAMAÑO DE FUENTE REDUCIDO */
+                cell1.textContent = item.servicio;
+
+                // Condicionamiento Cita
+                let cell2 = row.insertCell();
+                cell2.className = 'whitespace-nowrap text-center text-yellow-600 font-bold';
+                cell2.textContent = item.condicionCita;
+
+                // No respetaron cita
+                let cell3 = row.insertCell();
+                cell3.className = 'whitespace-nowrap text-center text-orange-600 font-bold';
+                cell3.textContent = item.noRespetaronCita;
+                
+                // Limitación Horarios
+                let cell4 = row.insertCell();
+                cell4.className = 'whitespace-nowrap text-center text-purple-600 font-bold';
+                cell4.textContent = item.limitacionHorarios;
+            });
+        }
+
+        // Función para renderizar el gráfico de pastel (Divisiones)
+        function renderDivisionChart() {
+            const pieContainer = document.getElementById('chart-division');
+            const legendContainer = document.getElementById('pie-legend');
+            
+            // Limpiar leyenda antes de renderizar
+            legendContainer.innerHTML = '';
+
+            let currentAngle = 0;
+            let conicGradient = 'conic-gradient(';
+
+            dataDivision.forEach((item, index) => {
+                // Calcular el ángulo final
+                const angle = (item.percentage / 100) * 360;
+                const nextAngle = currentAngle + angle;
+                
+                // Mapear el color del JS a la definición de color en CSS
+                const colorCode = item.color;
+
+                conicGradient += `${colorCode} ${currentAngle}deg ${nextAngle}deg, `;
+                currentAngle = nextAngle;
+
+                // Construir Leyenda
+                const legendItem = document.createElement('li');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <div class="legend-color" style="background-color: ${colorCode};"></div>
+                    <span>${item.division}: <strong>${item.percentage}%</strong> (${item.count} casos)</span>
+                `;
+                legendContainer.appendChild(legendItem);
+            });
+
+            // Limpiar la última coma y cerrar la función
+            conicGradient = conicGradient.slice(0, -2) + ')';
+            
+            // Aplicar el gradiente al contenedor del pastel
+            pieContainer.style.background = conicGradient;
+        }
+
+        // Ejecutar las funciones al cargar el DOM
+        window.onload = function() {
+            renderMotivosChart();
+            renderServicioTable();
+            renderDivisionChart();
+        };
+    </script>
+</body>
+</html>
