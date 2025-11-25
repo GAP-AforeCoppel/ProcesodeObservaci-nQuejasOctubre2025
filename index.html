@@ -78,7 +78,6 @@
             align-items: center;
             border: 1px solid #ccc;
         }
-        /* Se eliminaron los estilos de .map-marker y .marker-tooltip ya que se usa IMG */
         
         /* Estilos para el Gráfico de Pastel (Pie Chart Simulation) */
         .pie-chart-container {
@@ -108,115 +107,6 @@
             height: 1rem;
             border-radius: 0.25rem;
             margin-right: 0.5rem;
-        }
-
-        /* Estilos para la tabla de Hallazgos y Propuestas */
-        .hallazgos-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
-            border: 1px solid #e5e7eb; /* Borde exterior */
-            border-radius: 0.5rem;
-            overflow: hidden;
-            margin-bottom: 1.5rem;
-        }
-        .hallazgo-header {
-            background-color: #f3f4f6;
-            font-weight: 700;
-            padding: 0.75rem;
-            border-bottom: 1px solid #e5e7eb;
-            color: #1f3a93;
-            text-align: center;
-        }
-        .hallazgo-content {
-            padding: 1rem;
-            border-bottom: 1px solid #e5e7eb;
-            /* CLAVE: Centrado Vertical */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-        .hallazgo-content p {
-            max-width: 90%; /* Limita el ancho del texto para centrarlo mejor */
-        }
-        .propuesta-content {
-            padding: 1rem;
-            border-bottom: 1px solid #e5e7eb;
-            border-left: 1px solid #e5e7eb;
-            /* CAMBIO: Eliminando colores para formato de tabla simple */
-            background-color: #fff; 
-            color: #4b5563; 
-            font-weight: 500;
-            text-align: left; /* Asegura que el texto de la propuesta se lea de forma natural */
-            position: relative; /* Para posicionar botones de edición */
-        }
-        .propuesta-content strong {
-            color: #1f3a93; /* Azul para resaltar acciones */
-            font-weight: 700;
-        }
-        /* Estilos para el modo edición */
-        .editable-area {
-            min-height: 3rem;
-            padding: 0.5rem;
-            border: 1px dashed transparent;
-            border-radius: 0.25rem;
-            transition: all 0.2s;
-        }
-        .editable-area:focus {
-            outline: none;
-            background-color: #f9fafb;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-        .edit-controls {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            display: flex;
-            gap: 0.5rem;
-            opacity: 0.2; /* Sutil por defecto */
-            transition: opacity 0.2s;
-        }
-        .propuesta-content:hover .edit-controls {
-            opacity: 1; /* Visible al pasar el mouse */
-        }
-        .btn-icon {
-            padding: 0.25rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
-            background-color: white;
-            border: 1px solid #e5e7eb;
-            color: #6b7280;
-        }
-        .btn-icon:hover {
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-        .btn-save {
-            color: #059669;
-            border-color: #059669;
-            display: none; /* Oculto por defecto */
-        }
-        .btn-save:hover {
-            background-color: #ecfdf5;
-        }
-        
-        /* Estilo para los listados de tiendas */
-        .tiendas-list {
-            margin-top: 0.75rem;
-            padding-top: 0.75rem;
-            border-top: 1px dashed #d1d5db;
-        }
-        
-        /* Responsive adjustments */
-        @media (max-width: 640px) {
-            .hallazgos-grid {
-                grid-template-columns: 1fr;
-            }
-            .propuesta-content {
-                border-left: none;
-                border-bottom: 4px solid #e5e7eb; /* Separador más visible en móvil */
-            }
         }
     </style>
 </head>
@@ -353,76 +243,7 @@
         </div>
     </section>
 
-    <!-- HALLAZGOS OPERATIVOS Y ESTRATÉGICOS -->
-    <section class="mb-10">
-        <!-- TÍTULO CAMBIADO -->
-        <h2 class="text-2xl font-bold mb-4 text-gray-800 border-l-4 border-coppel-blue pl-3">Hallazgos y Propuestas de Solución</h2>
-
-        <div class="card bg-white rounded-lg">
-            
-            <div class="hallazgos-grid">
-                <!-- Encabezados de la Tabla -->
-                <div class="hallazgo-header">HALLAZGO CLAVE</div>
-                <div class="hallazgo-header border-l border-gray-300">PROPUESTA DE SOLUCIÓN</div>
-                
-                <!-- Fila 1: MALA ACTITUD (18.75%) -->
-                <div class="hallazgo-content">
-                    <p>🔴 La <strong>percepción de mala actitud</strong> del personal es el top 2 en quejas <strong>(18.75%)</strong>.</p>
-                </div>
-                <div class="propuesta-content group">
-                    <div class="edit-controls">
-                        <button onclick="enableEdit('propuesta-1')" class="btn-icon btn-edit" title="Editar">✏️</button>
-                        <button onclick="saveEdit('propuesta-1')" class="btn-icon btn-save" id="btn-save-propuesta-1" title="Guardar">💾</button>
-                    </div>
-                    <div id="propuesta-1" class="editable-area">
-                        ✅ Buscar que nos compartan un curso sobre el <strong>buen trato a los clientes</strong> y poder asignarlo a los <strong>Asesores Previsionales</strong> que reporten por mala actitud.
-                    </div>
-                </div>
-
-                <!-- Fila 2: FOCO GEOGRÁFICO ACTUALIZADO -->
-                <div class="hallazgo-content">
-                    <p>🔴 Las regiones <strong>Gomez Palacio</strong> y <strong>Guadalajara</strong> concentran <strong>6 quejas cada una</strong> (25% del total del mes).</p>
-                </div>
-                <div class="propuesta-content group">
-                    <div class="edit-controls">
-                        <button onclick="enableEdit('propuesta-2')" class="btn-icon btn-edit" title="Editar">✏️</button>
-                        <button onclick="saveEdit('propuesta-2')" class="btn-icon btn-save" id="btn-save-propuesta-2" title="Guardar">💾</button>
-                    </div>
-                    <div id="propuesta-2" class="editable-area">
-                        ✅ Llevar un proceso de intervención por parte de la <strong>Gerencia de Atención a Módulos</strong> para las tiendas y coordinadores de la región <strong>Mexicali</strong>.
-                        <div class="tiendas-list text-xs font-medium text-gray-700">
-                            <p class="font-bold mb-1">Tiendas afectadas en Mexicali:</p>
-                            <ul class="list-disc list-inside ml-2">
-                                <li>22 - SERDAN LL</li>
-                                <li>32 - EL SAHUARO</li>
-                                <li>34 - OBREGON IV</li>
-                                <li>75 - CONSTITUCION</li>
-                                <li>97 - LAS BRISAS</li>
-                                <li>110 - JUAREZ IV</li>
-                                <li>1395 - SENDERO 2000</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Fila 3: RIGIDEZ OPERATIVA (Horarios y Cita) -->
-                <div class="hallazgo-content border-b-0">
-                    <p>🔴 Los <strong>condicionamiento de citas (14.58%)</strong> y el <strong>"No respetaron mi cita (12.50%)</strong>, concentran el <strong>27.08%</strong> de las quejas del mes de Octubre.</p>
-                </div>
-                <div class="propuesta-content border-b-0 group">
-                    <div class="edit-controls">
-                        <button onclick="enableEdit('propuesta-3')" class="btn-icon btn-edit" title="Editar">✏️</button>
-                        <button onclick="saveEdit('propuesta-3')" class="btn-icon btn-save" id="btn-save-propuesta-3" title="Guardar">💾</button>
-                    </div>
-                    <div id="propuesta-3" class="editable-area">
-                        ✅ Reforzamiento y comunicados de la <strong>Carta de Derechos de los usuarios</strong>, focalizando la atención de todos los trabajadores <strong>con y sin cita</strong>.
-                    </div>
-                </div>
-                
-            </div>
-
-        </div>
-    </section>
+    <!-- SECCIÓN ELIMINADA: Hallazgos y Propuestas de Solución -->
 
     <footer class="mt-10 pt-4 border-t border-gray-300 text-center text-sm text-gray-500">
         <!-- CAMBIO SOLICITADO AQUÍ -->
@@ -430,63 +251,6 @@
     </footer>
 
     <script>
-        // --- LOGICA PARA EDICION DE PROPUESTAS ---
-        
-        // Cargar datos guardados al iniciar
-        document.addEventListener('DOMContentLoaded', () => {
-            loadSavedProposal('propuesta-1');
-            loadSavedProposal('propuesta-2');
-            loadSavedProposal('propuesta-3');
-        });
-
-        function loadSavedProposal(id) {
-            const savedContent = localStorage.getItem('dashboard_coppel_' + id);
-            if (savedContent) {
-                document.getElementById(id).innerHTML = savedContent;
-            }
-        }
-
-        function enableEdit(id) {
-            const element = document.getElementById(id);
-            const saveBtn = document.getElementById('btn-save-' + id);
-            
-            // Hacer editable
-            element.contentEditable = "true";
-            element.focus();
-            
-            // Estilos visuales de edición
-            element.classList.add('bg-white', 'ring-2', 'ring-blue-400');
-            
-            // Mostrar botón guardar
-            saveBtn.style.display = 'block';
-        }
-
-        function saveEdit(id) {
-            const element = document.getElementById(id);
-            const saveBtn = document.getElementById('btn-save-' + id);
-            
-            // Desactivar edición
-            element.contentEditable = "false";
-            
-            // Quitar estilos visuales
-            element.classList.remove('bg-white', 'ring-2', 'ring-blue-400');
-            
-            // Ocultar botón guardar
-            saveBtn.style.display = 'none';
-            
-            // GUARDAR EN LOCALSTORAGE (Persistencia simulada)
-            const content = element.innerHTML;
-            localStorage.setItem('dashboard_coppel_' + id, content);
-            
-            // Feedback visual rápido (parpadeo verde)
-            element.style.backgroundColor = '#ecfdf5';
-            setTimeout(() => {
-                element.style.backgroundColor = 'transparent';
-            }, 500);
-        }
-
-        // --- FIN LOGICA EDICION ---
-
         // Datos del análisis generado (Frecuencias de 48 quejas - Octubre 2025)
         const dataMotivos = [
             { label: "No pude hacer el trámite y tardé mucho tiempo en que me atendieran", value: 18.75, count: 9 },
